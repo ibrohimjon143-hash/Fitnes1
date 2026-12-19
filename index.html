@@ -986,13 +986,172 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.
 
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
-</script><script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+</script><<style>
+  /* Стили в спортивном стиле (тёмная тема + лаймовый неон) */
+  .fitness-hub {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    max-width: 800px;
+    margin: 30px auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    color: #f0f0f0;
+  }
+  @media (max-width: 700px) {
+    .fitness-hub { grid-template-columns: 1fr; }
+  }
+  .f-card {
+    background: #181a1f;
+    border: 1px solid #2c303a;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+  }
+  .f-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2c303a;
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+  }
+  .f-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #c6ff00; /* Неоновый лайм */
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .f-btn-admin {
+    background: #252830;
+    color: #aaa;
+    border: 1px solid #383d47;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .f-btn-admin:hover { color: #fff; border-color: #c6ff00; }
 
-  // Your web app's Firebase configuration
+  /* Расписание */
+  .f-schedule-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-grow: 1;
+  }
+  .f-schedule-item {
+    background: #22252c;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 3px solid #c6ff00;
+  }
+  .f-schedule-day { color: #c6ff00; font-weight: bold; margin-right: 6px; }
+  .f-del-btn {
+    background: none;
+    border: none;
+    color: #ff5252;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  /* Чат */
+  .f-chat-box {
+    height: 240px;
+    overflow-y: auto;
+    background: #121417;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .f-msg {
+    background: #22252c;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .f-msg strong { color: #c6ff00; display: block; font-size: 12px; margin-bottom: 2px; }
+
+  /* Поля ввода и кнопки */
+  .f-inputs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .f-input {
+    background: #121417;
+    border: 1px solid #2c303a;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    flex: 1;
+    min-width: 100px;
+    outline: none;
+  }
+  .f-input:focus { border-color: #c6ff00; }
+  .f-btn {
+    background: #c6ff00;
+    color: #111;
+    font-weight: bold;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .f-btn:hover { background: #d4ff33; }
+</style>
+
+<div class="fitness-hub">
+  <!-- КАРТОЧКА РАСПИСАНИЯ -->
+  <div class="f-card">
+    <div class="f-header">
+      <h3>📅 Расписание</h3>
+      <button class="f-btn-admin" onclick="toggleAdmin()">🔒 Админ</button>
+    </div>
+    
+    <ul id="schedule-list" class="f-schedule-list">
+      <li style="color: #777; font-size: 14px;">Загрузка расписания...</li>
+    </ul>
+
+    <!-- Скрытая форма для админа -->
+    <div id="admin-panel" class="f-inputs" style="display: none; border-top: 1px dashed #2c303a; padding-top: 12px;">
+      <input type="text" id="schedule-day" class="f-input" placeholder="День (Пн 18:00)">
+      <input type="text" id="schedule-title" class="f-input" placeholder="Тренировка">
+      <button class="f-btn" onclick="addSchedule()">+</button>
+    </div>
+  </div>
+
+  <!-- КАРТОЧКА ОБЩЕГО ЧАТА -->
+  <div class="f-card">
+    <div class="f-header">
+      <h3>💬 Общий чат</h3>
+    </div>
+    
+    <div id="chat-box" class="f-chat-box">
+      <div style="color: #777; font-size: 14px;">Загрузка сообщений...</div>
+    </div>
+
+    <div class="f-inputs">
+      <input type="text" id="chat-name" class="f-input" placeholder="Имя" style="max-width: 100px;">
+      <input type="text" id="chat-msg" class="f-input" placeholder="Сообщение...">
+      <button class="f-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ПОДКЛЮЧЕНИЕ FIREBASE SDK 13.5.1 -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://gstatic.com";
+
   const firebaseConfig = {
     apiKey: "AIzaSyBIme-NsGy-DmqFsUvnGshjkmvz5CX50U0",
     authDomain: "fitnes-f1e4d.firebaseapp.com",
@@ -1002,44 +1161,100 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.
     appId: "1:299716241415:web:7f3f3a18852215f97a62a2"
   };
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
-</script><script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  const db = getFirestore(app);
 
-  // Your web app's Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyBIme-NsGy-DmqFsUvnGshjkmvz5CX50U0",
-    authDomain: "fitnes-f1e4d.firebaseapp.com",
-    projectId: "fitnes-f1e4d",
-    storageBucket: "fitnes-f1e4d.firebasestorage.app",
-    messagingSenderId: "299716241415",
-    appId: "1:299716241415:web:7f3f3a18852215f97a62a2"
+  let currentAdminPass = "";
+
+  // Вход в режим администратора
+  window.toggleAdmin = function() {
+    const panel = document.getElementById("admin-panel");
+    if (panel.style.display === "none") {
+      const pass = prompt("Введите пароль администратора:");
+      if (pass) {
+        currentAdminPass = pass;
+        panel.style.display = "flex";
+        document.querySelectorAll(".f-del-btn").forEach(b => b.style.display = "inline");
+      }
+    } else {
+      currentAdminPass = "";
+      panel.style.display = "none";
+      document.querySelectorAll(".f-del-btn").forEach(b => b.style.display = "none");
+    }
   };
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-</script><script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  // Загрузка расписания
+  const scheduleList = document.getElementById("schedule-list");
+  onSnapshot(query(collection(db, "schedule"), orderBy("createdAt", "asc")), (snapshot) => {
+    scheduleList.innerHTML = snapshot.empty ? '<li style="color:#777;font-size:14px;">Пока нет тренировок</li>' : "";
+    snapshot.forEach((docSnap) => {
+      const item = docSnap.data();
+      const showDel = currentAdminPass ? "inline" : "none";
+      scheduleList.innerHTML += `
+        <li class="f-schedule-item">
+          <div><span class="f-schedule-day">${item.day}</span> ${item.title}</div>
+          <button class="f-del-btn" onclick="deleteSchedule('${docSnap.id}')" style="display:${showDel}">✕</button>
+        </li>`;
+    });
+  });
 
-  // Your web app's Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyBIme-NsGy-DmqFsUvnGshjkmvz5CX50U0",
-    authDomain: "fitnes-f1e4d.firebaseapp.com",
-    projectId: "fitnes-f1e4d",
-    storageBucket: "fitnes-f1e4d.firebasestorage.app",
-    messagingSenderId: "299716241415",
-    appId: "1:299716241415:web:7f3f3a18852215f97a62a2"
+  // Добавление в расписание
+  window.addSchedule = async function() {
+    const day = document.getElementById("schedule-day").value.trim();
+    const title = document.getElementById("schedule-title").value.trim();
+    if (!day || !title) return alert("Заполните день и название!");
+
+    try {
+      await addDoc(collection(db, "schedule"), {
+        day, title,
+        adminPass: currentAdminPass,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById("schedule-day").value = "";
+      document.getElementById("schedule-title").value = "";
+    } catch (e) {
+      alert("Неверный пароль или не настроены Rules в Firebase!");
+    }
   };
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
+  // Удаление из расписания
+  window.deleteSchedule = async function(id) {
+    if (!confirm("Удалить тренировку?")) return;
+    try {
+      await deleteDoc(doc(db, "schedule", id));
+    } catch (e) {
+      alert("Ошибка удаления. Проверьте правила в Firebase.");
+    }
+  };
+
+  // Загрузка чата
+  const chatBox = document.getElementById("chat-box");
+  onSnapshot(query(collection(db, "chat"), orderBy("createdAt", "asc")), (snapshot) => {
+    chatBox.innerHTML = snapshot.empty ? '<div style="color:#777;font-size:14px;">Сообщений пока нет. Напишите первым!</div>' : "";
+    snapshot.forEach((docSnap) => {
+      const msg = docSnap.data();
+      chatBox.innerHTML += `<div class="f-msg"><strong>${msg.name}</strong>${msg.text}</div>`;
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
+  });
+
+  // Отправка сообщения (работает и по кнопке, и по Enter)
+  window.sendMessage = async function() {
+    const name = document.getElementById("chat-name").value.trim() || "Атлет";
+    const text = document.getElementById("chat-msg").value.trim();
+    if (!text) return;
+
+    await addDoc(collection(db, "chat"), {
+      name, text,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById("chat-msg").value = "";
+  };
+
+  document.getElementById("chat-msg").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") window.sendMessage();
+  });
 </script>
+
 </body>
 </html>
